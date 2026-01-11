@@ -1,0 +1,46 @@
+// Prisma 스키마 - SQLite 사용 (서버 불필요)
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// 사용자 모델
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  password       String
+  name           String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  // 구독 정보
+  plan           String    @default("free") // free, pro
+  credits        Int       @default(3)      // 무료 사용자는 3회
+  stripeCustomerId String?
+  stripeSubscriptionId String?
+  stripePriceId  String?
+  stripeCurrentPeriodEnd DateTime?
+
+  // 관계
+  posts          Post[]
+}
+
+// 생성된 블로그 포스트
+model Post {
+  id          String   @id @default(cuid())
+  title       String
+  content     String
+  topic       String
+  tone        String
+  language    String
+  wordCount   Int
+  createdAt   DateTime @default(now())
+
+  // 관계
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
